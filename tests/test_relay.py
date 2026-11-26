@@ -225,11 +225,38 @@ def test_panel_is_static_and_fetches_relative_to_the_ingress_path():
         srv.shutdown()
 
 
+def test_panel_wears_the_vendored_airgap_theme_before_its_own_styles():
+    # `theme-sync check gmc_relay/airgap-theme` proves the copy is byte-identical to the pinned theme.
+    relay = server.Relay({"webhook_id": "x", "forward": False})
+    srv, base = status_server(relay, ("127.0.0.1",))
+    try:
+        page = get(f"{base}/")[1].decode()
+        assert page.index('href="airgap-theme/theme.css"') < page.index("<style>")
+        assert 'src="airgap-theme/theme.js"' in page and "data-theme-toggle" in page
+        for name, ctype in (("theme.css", "text/css"), ("theme.js", "text/javascript")):
+            status, body = get(f"{base}/airgap-theme/{name}")
+            assert status == 200 and body.decode().startswith("/* airgap-theme 1."), name
+            with urllib.request.urlopen(f"{base}/airgap-theme/{name}") as resp:
+                assert resp.headers["Content-Type"].startswith(ctype), name
+            assert (pathlib.Path(ROOT) / "airgap-theme" / name).read_bytes() == body
+        # the charts take their colors from theme tokens, not literals
+        assert not re.search(r"#[0-9a-fA-F]{3,8}\b|rgba?\(", page.split("<script>", 1)[1])
+    finally:
+        srv.shutdown()
+
+
 def test_status_listener_answers_only_the_ingress_gateway(tmp_path):
     relay = server.Relay({"webhook_id": "x"}, server.History(str(tmp_path / "h.db")))
     srv, base = status_server(relay, (server.INGRESS_GATEWAY,))
     try:
-        for path in ("/", "/status.json", "/api/status", "/api/history", "/api/hourly"):
+        for path in (
+            "/",
+            "/status.json",
+            "/api/status",
+            "/api/history",
+            "/api/hourly",
+            "/airgap-theme/theme.css",
+        ):
             assert get(f"{base}{path}")[0] == 403, path
     finally:
         srv.shutdown()

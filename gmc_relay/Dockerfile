@@ -12,6 +12,7 @@ RUN apk add --no-cache python3 ca-certificates \
 
 WORKDIR /opt/gmc_relay
 COPY server.py panel.html ./
+COPY airgap-theme ./airgap-theme
 RUN python3 -m py_compile server.py
 
 COPY run.sh /run.sh

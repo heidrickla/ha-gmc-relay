@@ -52,13 +52,16 @@ from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 LOG = logging.getLogger("gmc-relay")
-VERSION = "0.5.1"
+VERSION = "0.5.2"
 REPO_URL = "https://github.com/heidrickla/ha-gmc-relay"
 OK_REPLY = b"OK.ERR0."
 UPLOAD_PATHS = ("/log2.asp", "/log2.php")
 # The Supervisor's ingress gateway; the status listener answers no other address.
 INGRESS_GATEWAY = "172.30.32.2"
 PANEL_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "panel.html")
+# The shared theme the panel links, served to the same callers as the panel itself.
+THEME_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "airgap-theme")
+THEME_TYPES = {"theme.css": "text/css; charset=utf-8", "theme.js": "text/javascript; charset=utf-8"}
 # Core's CA certificate, looked for in the add-on's config folder; absent, the system store is used.
 CORE_CA_FILE = "core-ca.pem"
 # What gmcmap.com needs to take an upload for a counter: not served on port 80.
@@ -830,8 +833,17 @@ def load_panel() -> bytes:
         return fh.read()
 
 
+def load_theme() -> dict[str, tuple[bytes, str]]:
+    served = {}
+    for name, ctype in THEME_TYPES.items():
+        with open(os.path.join(THEME_DIR, name), "rb") as fh:
+            served[f"/airgap-theme/{name}"] = (fh.read(), ctype)
+    return served
+
+
 def make_status_handler(relay: Relay, allowed: tuple[str, ...] = (INGRESS_GATEWAY,)):
     panel = load_panel()
+    theme = load_theme()
 
     class StatusHandler(BaseHTTPRequestHandler):
         server_version = "gmc-relay"
@@ -866,6 +878,8 @@ def make_status_handler(relay: Relay, allowed: tuple[str, ...] = (INGRESS_GATEWA
             path = parts.path
             if path in ("/", ""):
                 self._send(200, panel, "text/html; charset=utf-8")
+            elif path in theme:
+                self._send(200, *theme[path])
             elif path == "/status.json":
                 doc = {"received": relay.received, "last": relay.last, "forward": relay.forward}
                 self._json(doc)

@@ -4,186 +4,99 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GMC Relay</title>
+<link rel="stylesheet" href="airgap-theme/theme.css">
+<script src="airgap-theme/theme.js"></script>
 <style>
-:root {
-  color-scheme: dark;
-  --page: #0d0d0d;
-  --surface: #1a1a19;
-  --raised: #222220;
-  --text: #f0efec;
-  --text-2: #c3c2b7;
-  --muted: #898781;
-  --grid: #2c2c2a;
-  --axis: #383835;
-  --ring: rgba(255, 255, 255, 0.10);
-  --s1: #3987e5;
-  --s1-wash: rgba(57, 135, 229, 0.16);
-  --s2: #d95926;
-  --above: #e66767;
-  --below: #3987e5;
-  --good: #0ca30c;
-  --warn: #fab219;
-  --bad: #d03b3b;
-  --seq0: #0d366b; --seq1: #184f95; --seq2: #256abf; --seq3: #3987e5;
-  --seq4: #6da7ec; --seq5: #9ec5f4; --seq6: #cde2fb;
-  --empty: #242422;
+/* Chart tokens: the calendar's heat scale and the trend band are the theme's cyan at rising strength. */
+:root, [data-theme] {
+  --wash: rgba(var(--cyan-rgb), .16);
+  --seq0: rgba(var(--cyan-rgb), .16); --seq1: rgba(var(--cyan-rgb), .28); --seq2: rgba(var(--cyan-rgb), .4);
+  --seq3: rgba(var(--cyan-rgb), .52); --seq4: rgba(var(--cyan-rgb), .65); --seq5: rgba(var(--cyan-rgb), .8);
+  --seq6: var(--cyan);
+  --empty: var(--track);
 }
-:root[data-theme="light"] {
-  color-scheme: light;
-  --page: #f9f9f7;
-  --surface: #fcfcfb;
-  --raised: #f0efec;
-  --text: #0b0b0b;
-  --text-2: #52514e;
-  --muted: #898781;
-  --grid: #e1e0d9;
-  --axis: #c3c2b7;
-  --ring: rgba(11, 11, 11, 0.10);
-  --s1: #2a78d6;
-  --s1-wash: rgba(42, 120, 214, 0.12);
-  --s2: #eb6834;
-  --above: #e34948;
-  --below: #2a78d6;
-  --seq0: #cde2fb; --seq1: #9ec5f4; --seq2: #6da7ec; --seq3: #3987e5;
-  --seq4: #256abf; --seq5: #184f95; --seq6: #0d366b;
-  --empty: #ecebe6;
-}
-* { box-sizing: border-box; }
-html, body { margin: 0; }
-body {
-  background: var(--page);
-  color: var(--text);
-  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
-  padding: 16px;
-}
-main { max-width: 1180px; margin: 0 auto; display: grid; gap: 16px; }
-header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--grid); padding: 8px 0 16px; }
-header h1 { font-size: 26px; font-weight: 650; letter-spacing: -0.03em; line-height: 1.15; margin: 2px 0 0; }
-.title-block { min-width: 190px; }
-.eyebrow { color: var(--s1); font-size: 10px; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
-.subtitle, .freshness { color: var(--text-2); font-size: 12px; margin: 3px 0 0; }
-.freshness { color: var(--muted); font-variant-numeric: tabular-nums; }
-.freshness[data-state="warn"] { color: var(--warn); }
-.quick-nav { display: flex; gap: 4px; width: max-content; max-width: 100%; overflow-x: auto; padding: 4px; border: 1px solid var(--grid); border-radius: 10px; background: var(--surface); }
-.quick-nav a { display: grid; place-items: center; min-height: 40px; padding: 0 13px; border-radius: 7px; color: var(--text-2); text-decoration: none; white-space: nowrap; font-size: 12px; font-weight: 650; }
-.quick-nav a:hover { background: var(--raised); color: var(--text); }
-.trefoil { width: 28px; height: 28px; flex: none; }
+main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
+.header { margin: 0; }
+.logo h1 { margin: 0 0 2px; }
+.trefoil { width: 28px; height: 28px; }
 .trefoil circle.bg { fill: var(--warn); }
-.trefoil path, .trefoil circle.hub { fill: #111; }
-.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; align-items: center; }
-.chip {
-  display: inline-flex; align-items: center; gap: 6px;
-  border: 1px solid var(--ring); border-radius: 999px; padding: 3px 10px;
-  color: var(--text-2); font-size: 12px; background: var(--surface);
-}
-.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
-.dot.good { background: var(--good); }
-.dot.warn { background: var(--warn); }
-.dot.bad { background: var(--bad); }
-button {
-  font: inherit; color: var(--text-2); background: var(--surface);
-  border: 1px solid var(--ring); border-radius: 8px; padding: 5px 12px; min-height: 40px; cursor: pointer;
-}
-button:hover { background: var(--raised); color: var(--text); }
-button[aria-pressed="true"] { background: var(--raised); color: var(--text); border-color: var(--s1); }
-select { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--ring); border-radius: 8px; padding: 4px 8px; min-height: 40px; }
-:is(button, select, summary, .quick-nav a, .chart svg):focus-visible { outline: 3px solid var(--s1); outline-offset: 2px; }
-.card {
-  background: var(--surface); border: 1px solid var(--grid); border-radius: 14px;
-  padding: 20px 22px; min-width: 0;
-}
-.card h2 { font-size: 16px; font-weight: 650; letter-spacing: -0.02em; margin: 0; }
-.card .sub { color: var(--muted); font-size: 12px; margin: 2px 0 10px; }
-.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 16px; align-items: center; }
-.hero .label { color: var(--text-2); font-size: 13px; }
-.hero .value { font-size: 64px; font-weight: 600; line-height: 1.05; letter-spacing: -0.02em; }
-.hero .unit { font-size: 20px; color: var(--text-2); font-weight: 500; margin-left: 6px; }
-.hero .facts { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 8px; color: var(--text-2); }
+.trefoil path, .trefoil circle.hub { fill: rgb(var(--shade-rgb)); }
+#pills .pill { white-space: normal; text-transform: none; letter-spacing: .02em; }
+.quick-nav { margin: 0; }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--sp-4); align-items: center; }
+.hero .label { color: var(--dim); font-size: 13px; }
+.hero .value { font: 600 64px/1.05 var(--mono); letter-spacing: -0.02em; }
+.hero .unit { font: 500 20px var(--mono); color: var(--dim); margin-left: 6px; }
+.hero .facts { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 8px; color: var(--dim); }
 .hero .facts b { color: var(--text); font-weight: 600; }
-.live { display: inline-flex; align-items: center; gap: 6px; }
-.live .dot.good { animation: pulse 2s ease-in-out infinite; }
-@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(12, 163, 12, 0.6); } 50% { box-shadow: 0 0 0 6px rgba(12, 163, 12, 0); } }
-@media (prefers-reduced-motion: reduce) { .live .dot.good { animation: none; } }
-.filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.filters .group { display: inline-flex; gap: 4px; }
-.filters .gap { width: 12px; }
-.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-.kpi { min-height: 116px; }
-.kpi .label { color: var(--text-2); font-size: 10px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
-.kpi .value { font-size: 30px; font-weight: 700; letter-spacing: -0.04em; margin-top: 8px; font-variant-numeric: tabular-nums; }
-.kpi .value small { font-size: 14px; color: var(--text-2); font-weight: 500; margin-left: 4px; }
-.kpi .note { color: var(--muted); font-size: 12px; margin-top: 2px; }
-.grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.hero .sub { margin: 0 0 4px; }
+.sub { color: var(--dim); font-size: var(--fs-md); margin: 2px 0 10px; }
+.filters { display: flex; gap: var(--sp-2) var(--sp-4); flex-wrap: wrap; align-items: center; }
+#counter { width: auto; }
+.clock[data-state="warn"] { color: var(--warn); }
 .chart { position: relative; }
 .chart svg { display: block; width: 100%; overflow: visible; }
-.chart svg:focus { outline: 2px solid var(--s1); outline-offset: 4px; border-radius: 4px; }
+.chart svg:focus { outline: 1px solid var(--cyan); outline-offset: 4px; border-radius: 4px; }
 .loading { opacity: 0.45; transition: opacity 0.2s; }
-svg text { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+svg text { fill: var(--dim); font-size: 11px; font-variant-numeric: tabular-nums; }
 svg text.ink { fill: var(--text); font-weight: 600; }
-svg text.ink2 { fill: var(--text-2); }
+svg text.ink2 { fill: var(--dim); }
 .tip {
   position: absolute; pointer-events: none; z-index: 2;
-  background: var(--raised); border: 1px solid var(--ring); border-radius: 8px;
-  padding: 8px 10px; font-size: 12px; color: var(--text-2); white-space: nowrap;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35); display: none;
+  background: var(--raised); border: 1px solid var(--line2); border-radius: var(--r-md);
+  padding: 8px 10px; font-size: var(--fs-md); color: var(--dim); white-space: nowrap;
+  box-shadow: 0 6px 24px rgba(var(--shade-rgb), .35); display: none;
 }
-.tip .t { color: var(--muted); margin-bottom: 4px; }
-.tip .row { display: flex; align-items: center; gap: 8px; }
+.tip .t { color: var(--faint); margin-bottom: 4px; }
+.tip .row { flex-wrap: nowrap; }
 .tip .row b { color: var(--text); font-size: 14px; }
 .tip .key { width: 12px; height: 2px; border-radius: 1px; flex: none; }
-.legend { display: flex; gap: 16px; color: var(--text-2); font-size: 12px; margin: 0 0 6px; flex-wrap: wrap; }
+.legend { margin: 0 0 6px; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .legend .sw { width: 10px; height: 10px; border-radius: 2px; }
 .legend .ln { width: 14px; height: 2px; border-radius: 1px; }
-.scale { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; margin-top: 8px; }
+.scale { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; color: var(--faint); font-size: var(--fs-sm); margin-top: 8px; }
 .scale .cells { display: inline-flex; gap: 2px; }
 .scale .cells i { width: 11px; height: 11px; border-radius: 2px; display: inline-block; }
-details { margin-top: 10px; color: var(--text-2); }
-summary { cursor: pointer; color: var(--muted); font-size: 12px; padding: 10px 0; }
-table { border-collapse: collapse; margin-top: 8px; font-size: 12px; font-variant-numeric: tabular-nums; }
-th, td { padding: 3px 14px 3px 0; text-align: right; }
-th:first-child, td:first-child { text-align: left; }
-th { color: var(--muted); font-weight: normal; }
-.tablewrap { max-height: 280px; overflow: auto; }
-.empty { color: var(--muted); padding: 40px 0; text-align: center; }
-.notice { margin: 0; padding: 10px 14px; border-radius: 8px; background: var(--raised); color: var(--text); border-left: 3px solid var(--warn); }
-footer { color: var(--muted); font-size: 12px; display: flex; gap: 18px; flex-wrap: wrap; }
+.scale .none { margin-left: 12px; }
+details { margin-top: 10px; }
+summary { cursor: pointer; color: var(--dim); font-size: var(--fs-md); padding: 10px 0; }
+details .tw { max-height: 280px; overflow: auto; }
+.foot.row { justify-content: center; gap: var(--sp-4); }
 @media (max-width: 860px) {
-  .hero, .grid2 { grid-template-columns: minmax(0, 1fr); }
-  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero { grid-template-columns: minmax(0, 1fr); }
   .hero .value { font-size: 52px; }
 }
 @media (max-width: 760px) {
-  body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .wrap { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
   button, select { min-height: 44px; }
-  .quick-nav { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; width: 100%; max-width: none; border-radius: 0; justify-content: space-around; padding: 6px 8px max(6px, env(safe-area-inset-bottom)); }
-  .quick-nav a { min-height: 44px; flex: 1; padding: 0 7px; }
-}
-@media (max-width: 420px) {
-  .kpis { grid-template-columns: 1fr; }
-  .quick-nav { gap: 0; overflow: visible; }
-  .quick-nav a { min-width: 0; white-space: normal; text-align: center; font-size: 11px; padding: 0 2px; }
+  .quick-nav { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; justify-content: space-around; overflow: visible; padding: 0 8px env(safe-area-inset-bottom); background: var(--bg2); border-top: 1px solid var(--line2); border-bottom: 0; }
+  .quick-nav a { flex: 1; min-height: 44px; padding: 14px 2px; text-align: center; letter-spacing: .04em; font-size: var(--fs-xs); }
 }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <svg class="trefoil" viewBox="0 0 100 100" aria-hidden="true">
-      <circle class="bg" cx="50" cy="50" r="48"></circle>
-      <path d="M50 50 L28.4 12.6 A43 43 0 0 1 71.6 12.6 Z M50 50 L93 50 A43 43 0 0 1 71.6 87.4 Z M50 50 L28.4 87.4 A43 43 0 0 1 7 50 Z"></path>
-      <circle class="hub" cx="50" cy="50" r="9"></circle>
-    </svg>
-    <div class="title-block"><div class="eyebrow">Radiation monitor</div><h1>GMC Relay</h1><p class="subtitle">Current readings and historical patterns</p><p class="freshness" id="f-updated" role="status">Loading history</p></div>
-    <div class="chips">
-      <span class="chip" id="chip-counter"><span class="dot"></span><span>Counter</span></span>
-      <span class="chip" id="chip-webhook"><span class="dot"></span><span>Home Assistant</span></span>
-      <span class="chip" id="chip-forward"><span class="dot"></span><span>gmcmap</span></span>
-      <button id="theme" type="button" aria-label="Switch theme">Light</button>
+<main class="wrap">
+  <header class="header">
+    <div class="logo">
+      <svg class="trefoil" viewBox="0 0 100 100" aria-hidden="true">
+        <circle class="bg" cx="50" cy="50" r="48"></circle>
+        <path d="M50 50 L28.4 12.6 A43 43 0 0 1 71.6 12.6 Z M50 50 L93 50 A43 43 0 0 1 71.6 87.4 Z M50 50 L28.4 87.4 A43 43 0 0 1 7 50 Z"></path>
+        <circle class="hub" cx="50" cy="50" r="9"></circle>
+      </svg>
+      <div><h1>GMC Relay</h1><span>Radiation monitor: current readings and historical patterns</span></div>
     </div>
+    <div class="spacer"></div>
+    <div class="row" id="pills">
+      <span class="pill unk" id="chip-counter"><span class="dot"></span><span>Counter</span></span>
+      <span class="pill unk" id="chip-webhook"><span class="dot"></span><span>Home Assistant</span></span>
+      <span class="pill unk" id="chip-forward"><span class="dot"></span><span>gmcmap</span></span>
+    </div>
+    <div class="clock" id="f-updated" role="status">Loading history</div>
+    <button id="theme" type="button" data-theme-toggle aria-label="Switch theme">Light</button>
   </header>
-  <nav class="quick-nav" aria-label="Page sections"><a href="#overview">Overview</a><a href="#cal-title">History</a><a href="#trend-title">Trends</a><a href="#dist-title">Distribution</a></nav>
-  <p class="notice" id="notice" hidden></p>
+  <nav class="tabs quick-nav" aria-label="Page sections"><a href="#overview">Overview</a><a href="#cal-title">History</a><a href="#trend-title">Trends</a><a href="#dist-title">Distribution</a></nav>
+  <p class="banner stale" id="notice" hidden></p>
 
   <section class="card hero" id="overview" aria-label="Latest reading">
     <div>
@@ -192,61 +105,59 @@ footer { color: var(--muted); font-size: 12px; display: flex; gap: 18px; flex-wr
       <div class="facts">
         <span><b id="now-cpm">–</b> CPM</span>
         <span><b id="now-acpm">–</b> ACPM</span>
-        <span class="live"><span class="dot" id="live-dot"></span><span id="live-text">waiting for the first reading</span></span>
+        <span class="row"><i class="live" id="live-dot"></i><span id="live-text">waiting for the first reading</span></span>
       </div>
     </div>
     <div class="chart" id="spark-wrap">
-      <div class="sub" style="margin:0 0 4px">CPM, last <span id="spark-n">60</span> readings</div>
+      <div class="sub">CPM, last <span id="spark-n">60</span> readings</div>
       <svg id="spark" height="90" role="img" aria-label="Sparkline of recent CPM readings"></svg>
     </div>
   </section>
 
   <section class="card" aria-labelledby="cal-title">
-    <h2 id="cal-title">Past year</h2>
+    <h2 id="cal-title"><i></i><span id="cal-name">Past year</span></h2>
     <div class="sub">Daily average dose rate. Hover a day for its numbers.</div>
     <div class="chart" id="cal-wrap"><svg id="cal" role="img" aria-label="Calendar of daily average dose rate"></svg><div class="tip" id="cal-tip"></div></div>
-    <div class="scale"><span id="cal-lo">–</span><span class="cells" id="cal-cells"></span><span id="cal-hi">–</span><span>µSv/h</span><span style="margin-left:12px" class="cells"><i style="background:var(--empty)"></i></span><span>no readings</span></div>
+    <div class="scale"><span id="cal-lo">–</span><span class="cells" id="cal-cells"></span><span id="cal-hi">–</span><span>µSv/h</span><span class="cells none"><i style="background:var(--empty)"></i></span><span>no readings</span></div>
   </section>
 
   <nav class="filters" aria-label="Filters">
-    <div class="group" id="ranges" role="group" aria-label="Range"></div>
-    <span class="gap"></span>
-    <div class="group" id="metrics" role="group" aria-label="Measure"></div>
-    <span class="gap"></span>
-    <label id="counter-pick" hidden>Counter <select id="counter"></select></label>
+    <div class="chips" id="ranges" role="group" aria-label="Range"></div>
+    <div class="chips" id="metrics" role="group" aria-label="Measure"></div>
+    <label class="row dim" id="counter-pick" hidden>Counter <select id="counter"></select></label>
   </nav>
 
-  <section class="kpis" id="kpis">
-    <div class="card kpi"><div class="label">Average</div><div class="value" id="k-avg">–</div><div class="note" id="k-avg-note"></div></div>
-    <div class="card kpi"><div class="label">Highest reading</div><div class="value" id="k-peak">–</div><div class="note" id="k-peak-note"></div></div>
-    <div class="card kpi"><div class="label">Estimated dose</div><div class="value" id="k-dose">–</div><div class="note" id="k-dose-note"></div></div>
-    <div class="card kpi"><div class="label">Readings</div><div class="value" id="k-n">–</div><div class="note" id="k-n-note"></div></div>
+  <section class="grid" id="kpis">
+    <div class="card stat s3"><h2><i></i>Average</h2><div class="v" id="k-avg">–</div><div class="l" id="k-avg-note"></div></div>
+    <div class="card stat s3"><h2><i></i>Highest reading</h2><div class="v" id="k-peak">–</div><div class="l" id="k-peak-note"></div></div>
+    <div class="card stat s3"><h2><i></i>Estimated dose</h2><div class="v" id="k-dose">–</div><div class="l" id="k-dose-note"></div></div>
+    <div class="card stat s3"><h2><i></i>Readings</h2><div class="v" id="k-n">–</div><div class="l" id="k-n-note"></div></div>
   </section>
 
   <section class="card" aria-labelledby="trend-title">
-    <h2 id="trend-title">Trend</h2>
+    <h2 id="trend-title"><i></i><span id="trend-name">Trend</span></h2>
     <div class="sub" id="trend-sub"></div>
-    <div class="legend"><span><i class="ln" style="background:var(--s1)"></i>Average</span><span><i class="sw" style="background:var(--s1-wash)"></i>Lowest to highest reading</span></div>
+    <div class="legend inline"><span><i class="ln" style="background:var(--cyan)"></i>Average</span><span><i class="sw" style="background:var(--wash)"></i>Lowest to highest reading</span></div>
     <div class="chart" id="trend-wrap"><svg id="trend" height="280" tabindex="0" role="img" aria-label="Trend chart; arrow keys step through it"></svg><div class="tip" id="trend-tip"></div></div>
-    <details><summary>Table</summary><div class="tablewrap"><table id="trend-table"></table></div></details>
+    <details><summary>Table</summary><div class="tw"><table id="trend-table"></table></div></details>
   </section>
 
-  <div class="grid2">
-    <section class="card" aria-labelledby="hours-title">
-      <h2 id="hours-title">Hour of day</h2>
+  <div class="grid">
+    <section class="card s6" aria-labelledby="hours-title">
+      <h2 id="hours-title"><i></i>Hour of day</h2>
       <div class="sub" id="hours-sub">Each hour's average against the range's average, in your time zone.</div>
-      <div class="legend"><span><i class="sw" style="background:var(--above)"></i>Above average</span><span><i class="sw" style="background:var(--below)"></i>Below average</span></div>
+      <div class="legend inline"><span><i class="sw" style="background:var(--red)"></i>Above average</span><span><i class="sw" style="background:var(--blue)"></i>Below average</span></div>
       <div class="chart" id="hours-wrap"><svg id="hours" height="220" role="img" aria-label="Average by hour of day"></svg><div class="tip" id="hours-tip"></div></div>
     </section>
-    <section class="card" aria-labelledby="dist-title">
-      <h2 id="dist-title">Count distribution</h2>
+    <section class="card s6" aria-labelledby="dist-title">
+      <h2 id="dist-title"><i></i>Count distribution</h2>
       <div class="sub">How often each CPM value was read, beside a Poisson distribution with the same mean.</div>
-      <div class="legend"><span><i class="sw" style="background:var(--s1)"></i>Readings</span><span><i class="ln" style="background:var(--s2)"></i>Poisson at the mean</span></div>
+      <div class="legend inline"><span><i class="sw" style="background:var(--cyan)"></i>Readings</span><span><i class="ln" style="background:var(--amber)"></i>Poisson at the mean</span></div>
       <div class="chart" id="dist-wrap"><svg id="dist" height="220" role="img" aria-label="Histogram of CPM readings"></svg><div class="tip" id="dist-tip"></div></div>
     </section>
   </div>
 
-  <footer>
+  <footer class="foot row">
     <span id="f-received"></span>
     <span id="f-history"></span>
   </footer>
@@ -371,6 +282,7 @@ async function getJSON(path) {
 // ---------------------------------------------------------------- status
 function setChip(id, cls, label) {
   const chip = $(id);
+  chip.className = "pill " + (cls || "unk");
   chip.querySelector(".dot").className = "dot " + cls;
   chip.querySelector("span:last-child").textContent = label;
 }
@@ -384,11 +296,11 @@ function renderStatus() {
   $("now-acpm").textContent = last && last[2] !== null ? fmt(last[2], "cpm") : "–";
   const counters = Object.keys(s.counters || {});
   const ids = s.counter_ids || [];
-  setChip("chip-counter", last ? "good" : "", s.gid ? "Counter " + s.gid : ids.length ? "Counter " + ids[0] + ", no upload yet" : "No counter yet");
+  setChip("chip-counter", last ? "ok" : "", s.gid ? "Counter " + s.gid : ids.length ? "Counter " + ids[0] + ", no upload yet" : "No counter yet");
   const dr = s.delivery_result, via = s.route === "mqtt" ? "MQTT" : "webhook";
   if (s.route === "none") setChip("chip-webhook", "bad", "Home Assistant: no MQTT broker");
   else if (!dr) setChip("chip-webhook", "", "Home Assistant by " + via + ", nothing sent yet");
-  else setChip("chip-webhook", dr[0] ? "good" : "bad", "Home Assistant by " + via + (dr[0] ? "" : ", failed"));
+  else setChip("chip-webhook", dr[0] ? "ok" : "bad", "Home Assistant by " + via + (dr[0] ? "" : ", failed"));
   const notice = $("notice");
   let text = "";
   if (s.route === "none") text = s.route_detail.charAt(0).toUpperCase() + s.route_detail.slice(1) + ".";
@@ -399,7 +311,7 @@ function renderStatus() {
   const fr = s.forward_result;
   if (!s.forward) setChip("chip-forward", "", "gmcmap forward off");
   else if (!fr) setChip("chip-forward", "", "gmcmap, no forward yet");
-  else setChip("chip-forward", fr[0] === 200 ? "good" : "warn", "gmcmap " + (fr[0] || "unreachable"));
+  else setChip("chip-forward", fr[0] === 200 ? "ok" : "warn", "gmcmap " + (fr[0] || "unreachable"));
   const pick = $("counter-pick"), sel = $("counter");
   pick.hidden = counters.length < 2;
   if (counters.length >= 2 && sel.options.length !== counters.length) {
@@ -428,7 +340,7 @@ function tick() {
     gap = Math.max(10, d[Math.floor(d.length / 2)]);
   }
   const fresh = age < gap * 3 + 15;
-  $("live-dot").className = "dot " + (fresh ? "good" : "warn");
+  $("live-dot").className = "live " + (fresh ? "t-ok" : "t-warn");
   $("live-text").textContent = (fresh ? "Live, " : "No upload since ") + (fresh ? ago(age) : dtf.full.format(new Date(lastT * 1000)));
 }
 function renderSpark(recent) {
@@ -446,10 +358,10 @@ function renderSpark(recent) {
   let d = "", area = "";
   recent.forEach((r, i) => { d += (i ? "L" : "M") + x(i).toFixed(1) + " " + y(r[1]).toFixed(1); });
   area = d + "L" + x(recent.length - 1).toFixed(1) + " " + (H - 14) + "L" + x(0) + " " + (H - 14) + "Z";
-  el("path", { d: area, fill: css("--s1-wash") }, svg);
-  el("path", { d, fill: "none", stroke: css("--s1"), "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+  el("path", { d: area, fill: css("--wash") }, svg);
+  el("path", { d, fill: "none", stroke: css("--cyan"), "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
   const li = recent.length - 1;
-  el("circle", { cx: x(li), cy: y(vals[li]), r: 4, fill: css("--s1"), stroke: css("--surface"), "stroke-width": 2 }, svg);
+  el("circle", { cx: x(li), cy: y(vals[li]), r: 4, fill: css("--cyan"), stroke: css("--bg2"), "stroke-width": 2 }, svg);
   text(svg, x(li) + 8, y(vals[li]) + 4, fmt(vals[li], "cpm"), "ink");
   text(svg, 4, H - 1, dtf.time.format(new Date(recent[0][0] * 1000)));
   text(svg, W - 56, H - 1, dtf.time.format(new Date(recent[li][0] * 1000)), null, "end");
@@ -505,7 +417,7 @@ function renderSeries() {
   } else { $("k-dose").textContent = "–"; $("k-dose-note").textContent = ""; }
   $("k-n").textContent = (st.n || 0).toLocaleString();
   $("k-n-note").textContent = st.first ? "since " + dtf.full.format(new Date(st.first * 1000)) : "none in this range";
-  $("trend-title").textContent = unit(m) + ", " + rangeLabel();
+  $("trend-name").textContent = unit(m) + ", " + rangeLabel();
   $("trend-sub").textContent = "Average per " + stepName(s.step) + ".";
   renderTrend(s, m);
   renderHours(s, m);
@@ -528,12 +440,12 @@ function renderTrend(s, m) {
   const x = (t) => L + (W - L - R) * (t - t0) / (t1 - t0);
   const y = (v) => T + (H - T - B) * (1 - (v - yt.lo) / (yt.hi - yt.lo));
   for (const v of yt.ticks) {
-    el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: css("--grid"), "stroke-width": 1 }, svg);
+    el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: css("--line"), "stroke-width": 1 }, svg);
     text(svg, L - 8, y(v) + 4, v.toFixed(Math.max(0, Math.ceil(-Math.log10(yt.step)))), null, "end");
   }
-  el("line", { x1: L, x2: W - R, y1: H - B, y2: H - B, stroke: css("--axis"), "stroke-width": 1 }, svg);
+  el("line", { x1: L, x2: W - R, y1: H - B, y2: H - B, stroke: css("--line2"), "stroke-width": 1 }, svg);
   for (const [t, label] of timeTicks(t0, t1)) {
-    el("line", { x1: x(t), x2: x(t), y1: H - B, y2: H - B + 4, stroke: css("--axis") }, svg);
+    el("line", { x1: x(t), x2: x(t), y1: H - B, y2: H - B + 4, stroke: css("--line2") }, svg);
     text(svg, x(t), H - B + 17, label, null, "middle");
   }
   // break the line where readings stopped for more than two buckets
@@ -549,23 +461,23 @@ function renderTrend(s, m) {
     let band = "";
     seg.forEach((p, i) => { band += (i ? "L" : "M") + cx(p).toFixed(1) + " " + y(p[off + 2]).toFixed(1); });
     for (let i = seg.length - 1; i >= 0; i--) band += "L" + cx(seg[i]).toFixed(1) + " " + y(seg[i][off + 1]).toFixed(1);
-    el("path", { d: band + "Z", fill: css("--s1-wash") }, svg);
+    el("path", { d: band + "Z", fill: css("--wash") }, svg);
     let line = "";
     seg.forEach((p, i) => { line += (i ? "L" : "M") + cx(p).toFixed(1) + " " + y(p[off]).toFixed(1); });
-    el("path", { d: line, fill: "none", stroke: css("--s1"), "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
-    if (seg.length === 1) el("circle", { cx: cx(seg[0]), cy: y(seg[0][off]), r: 3, fill: css("--s1") }, svg);
+    el("path", { d: line, fill: "none", stroke: css("--cyan"), "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    if (seg.length === 1) el("circle", { cx: cx(seg[0]), cy: y(seg[0][off]), r: 3, fill: css("--cyan") }, svg);
   }
   // label the end value and the highest reading
   const last = usable[usable.length - 1];
-  el("circle", { cx: cx(last), cy: y(last[off]), r: 4, fill: css("--s1"), stroke: css("--surface"), "stroke-width": 2 }, svg);
+  el("circle", { cx: cx(last), cy: y(last[off]), r: 4, fill: css("--cyan"), stroke: css("--bg2"), "stroke-width": 2 }, svg);
   text(svg, cx(last) + 8, y(last[off]) + 4, fmt(last[off], m), "ink");
   let top = usable[0];
   for (const p of usable) if (p[off + 2] > top[off + 2]) top = p;
-  el("circle", { cx: cx(top), cy: y(top[off + 2]), r: 3, fill: css("--surface"), stroke: css("--s1"), "stroke-width": 2 }, svg);
+  el("circle", { cx: cx(top), cy: y(top[off + 2]), r: 3, fill: css("--bg2"), stroke: css("--cyan"), "stroke-width": 2 }, svg);
   text(svg, cx(top), y(top[off + 2]) - 8, "high " + fmt(top[off + 2], m), "ink2", "middle");
 
-  const hair = el("line", { y1: T, y2: H - B, stroke: css("--muted"), "stroke-width": 1, visibility: "hidden" }, svg);
-  const mark = el("circle", { r: 4, fill: css("--s1"), stroke: css("--surface"), "stroke-width": 2, visibility: "hidden" }, svg);
+  const hair = el("line", { y1: T, y2: H - B, stroke: css("--dim"), "stroke-width": 1, visibility: "hidden" }, svg);
+  const mark = el("circle", { r: 4, fill: css("--cyan"), stroke: css("--bg2"), "stroke-width": 2, visibility: "hidden" }, svg);
   const hit = el("rect", { x: L, y: T, width: W - L - R, height: H - T - B, fill: "transparent" }, svg);
   let idx = usable.length - 1;
   const show = (i) => {
@@ -576,7 +488,7 @@ function renderTrend(s, m) {
     mark.setAttribute("cx", px); mark.setAttribute("cy", y(p[off])); mark.setAttribute("visibility", "visible");
     const scale = W / (svg.getBoundingClientRect().width || W);
     tipShow(tip, wrap, px / scale, y(p[off]) / scale, dtf.full.format(new Date(p[0] * 1000)) + (s.step > 60 ? ", " + stepName(s.step) : ""), [
-      { key: css("--s1"), value: fmt(p[off], m), label: unit(m) + " average" },
+      { key: css("--cyan"), value: fmt(p[off], m), label: unit(m) + " average" },
       { value: fmt(p[off + 1], m) + " – " + fmt(p[off + 2], m), label: "lowest to highest" },
       { value: p[1].toLocaleString(), label: p[1] === 1 ? "reading" : "readings" },
     ]);
@@ -603,12 +515,14 @@ function renderTable(s, m) {
   clear(table);
   const off = m === "usv" ? 5 : 2;
   const head = document.createElement("tr");
-  for (const h of ["Time", "Average", "Lowest", "Highest", "Readings"]) { const th = document.createElement("th"); th.textContent = h; head.appendChild(th); }
+  for (const [i, h] of ["Time", "Average", "Lowest", "Highest", "Readings"].entries()) {
+    const th = document.createElement("th"); th.textContent = h; th.className = i ? "n" : "m"; head.appendChild(th);
+  }
   table.appendChild(head);
   for (const p of (s.points || []).slice().reverse()) {
     const tr = document.createElement("tr");
-    for (const v of [dtf.full.format(new Date(p[0] * 1000)), fmt(p[off], m), fmt(p[off + 1], m), fmt(p[off + 2], m), p[1].toLocaleString()]) {
-      const td = document.createElement("td"); td.textContent = v; tr.appendChild(td);
+    for (const [i, v] of [dtf.full.format(new Date(p[0] * 1000)), fmt(p[off], m), fmt(p[off + 1], m), fmt(p[off + 2], m), p[1].toLocaleString()].entries()) {
+      const td = document.createElement("td"); td.textContent = v; td.className = i ? "n" : "m"; tr.appendChild(td);
     }
     table.appendChild(tr);
   }
@@ -641,7 +555,7 @@ function renderHours(s, m) {
   const yt = niceTicks(-ext, ext, 4);
   const y = (v) => T + (H - T - B) * (1 - (v - yt.lo) / (yt.hi - yt.lo));
   for (const v of yt.ticks) {
-    el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: v === 0 ? css("--axis") : css("--grid"), "stroke-width": 1 }, svg);
+    el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: v === 0 ? css("--line2") : css("--line"), "stroke-width": 1 }, svg);
     text(svg, L - 8, y(v) + 4, (v > 0 ? "+" : "") + v + "%", null, "end");
   }
   const band = (W - L - R) / 24, bw = Math.min(24, band - 2);
@@ -649,7 +563,7 @@ function renderHours(s, m) {
     const bx = L + band * hr + (band - bw) / 2;
     if (hr % 3 === 0) text(svg, bx + bw / 2, H - B + 16, String(hr).padStart(2, "0"), null, "middle");
     if (d === null) return;
-    const bar = el("path", { d: roundTop(bx, y(0), bw, y(d), 4), fill: d >= 0 ? css("--above") : css("--below") }, svg);
+    const bar = el("path", { d: roundTop(bx, y(0), bw, y(d), 4), fill: d >= 0 ? css("--red") : css("--blue") }, svg);
     const hit = el("rect", { x: L + band * hr, y: T, width: band, height: H - T - B, fill: "transparent" }, svg);
     hit.addEventListener("pointermove", () => {
       bar.setAttribute("opacity", "0.75");
@@ -699,7 +613,7 @@ function renderDist(s) {
   const yt = niceTicks(0, top, 4);
   const y = (v) => T + (H - T - B) * (1 - v / yt.hi);
   for (const v of yt.ticks) {
-    el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: v === 0 ? css("--axis") : css("--grid"), "stroke-width": 1 }, svg);
+    el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: v === 0 ? css("--line2") : css("--line"), "stroke-width": 1 }, svg);
     text(svg, L - 8, y(v) + 4, v >= 1000 ? (v / 1000) + "K" : String(v), null, "end");
   }
   const band = (W - L - R) / ks.length, bw = Math.max(1, Math.min(24, band - 2));
@@ -710,9 +624,9 @@ function renderDist(s) {
     const c = counts.get(k) || 0;
     if (i % every === 0) text(svg, bx + bw / 2, H - B + 16, String(k), null, "middle");
     line += (i ? "L" : "M") + (bx + bw / 2).toFixed(1) + " " + y(expect[i]).toFixed(1);
-    return c ? el("path", { d: roundTop(bx, y(0), bw, y(c), Math.min(4, bw / 2)), fill: css("--s1") }, svg) : null;
+    return c ? el("path", { d: roundTop(bx, y(0), bw, y(c), Math.min(4, bw / 2)), fill: css("--cyan") }, svg) : null;
   });
-  el("path", { d: line, fill: "none", stroke: css("--s2"), "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+  el("path", { d: line, fill: "none", stroke: css("--amber"), "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
   ks.forEach((k, i) => {
     const bx = L + band * i + (band - bw) / 2;
     const c = counts.get(k) || 0;
@@ -722,8 +636,8 @@ function renderDist(s) {
       if (bar) bar.setAttribute("opacity", "0.75");
       const scale = W / (svg.getBoundingClientRect().width || W);
       tipShow(tip, wrap, (bx + bw / 2) / scale, y(Math.max(c, expect[i])) / scale, k + " CPM", [
-        { key: css("--s1"), value: c.toLocaleString(), label: "readings, " + (c / n * 100).toFixed(1) + "%" },
-        { key: css("--s2"), value: Math.round(expect[i]).toLocaleString(), label: "expected by Poisson" },
+        { key: css("--cyan"), value: c.toLocaleString(), label: "readings, " + (c / n * 100).toFixed(1) + "%" },
+        { key: css("--amber"), value: Math.round(expect[i]).toLocaleString(), label: "expected by Poisson" },
       ]);
     });
     hit.addEventListener("pointerleave", () => { if (bar) bar.removeAttribute("opacity"); tipHide(tip); });
@@ -753,7 +667,7 @@ function renderCalendar() {
   const W = L + weeks * (cell + gap), H = T + 7 * (cell + gap);
   svg.setAttribute("viewBox", "0 0 " + W + " " + H);
   svg.style.maxWidth = W + "px";
-  $("cal-title").textContent = weeks >= 52 ? "Past year" : "Past " + weeks + " weeks";
+  $("cal-name").textContent = weeks >= 52 ? "Past year" : "Past " + weeks + " weeks";
   const vals = [...days.values()].filter((v) => v[2]).map((v) => v[3] / v[2]);
   const lo = vals.length ? Math.min(...vals) : 0, hi = vals.length ? Math.max(...vals) : 1;
   const steps = ["--seq0", "--seq1", "--seq2", "--seq3", "--seq4", "--seq5", "--seq6"].map(css);
@@ -826,18 +740,14 @@ async function loadCalendar() {
     renderCalendar();
   } catch (e) { /* the next poll retries */ }
 }
-function applyTheme(t) {
-  document.documentElement.setAttribute("data-theme", t);
-  $("theme").textContent = t === "dark" ? "Light" : "Dark";
-  store("theme", t);
+// theme.js owns the toggle and the stored choice; the charts and the button's label follow the attribute.
+function syncTheme() {
+  $("theme").textContent = document.documentElement.getAttribute("data-theme") === "light" ? "Dark" : "Light";
 }
 function redraw() { renderStatus(); renderSeries(); renderCalendar(); }
 
-applyTheme(recall("theme") === "light" ? "light" : "dark");
-$("theme").addEventListener("click", () => {
-  applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
-  redraw();
-});
+syncTheme();
+new MutationObserver(() => { syncTheme(); redraw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 if (RANGES.some((r) => r[0] === recall("range"))) state.range = recall("range");
 if (METRICS.some((r) => r[0] === recall("metric"))) state.metric = recall("metric");
 buildFilters();

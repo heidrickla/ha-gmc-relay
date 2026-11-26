@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.2
+
+- The panel wears the shared airgap theme (airgap-theme 1.0.0, vendored in `airgap-theme/`): the animated background, its cards, buttons, pills and tables, with the charts drawn in the theme's colors so the light variant applies. Dark by default; the light toggle is the theme's and is remembered per browser. Layout, data and behavior are unchanged.
+
 ## 0.5.1
 
 - The relay starts with the container's environment, so it reads the Supervisor's MQTT service and the readings reach Home Assistant through the Mosquitto broker app.
