@@ -451,7 +451,11 @@ def tls_core(tmp_path_factory):
         "-subj",
         "/CN=core",
     )
-    (d / "san.cnf").write_text("subjectAltName=IP:127.0.0.1\n")
+    # Python's default context verifies strictly (an authority key identifier is required), and
+    # OpenSSL 4 adds none when -extfile is given, so the extension file names both identifiers.
+    (d / "san.cnf").write_text(
+        "subjectAltName=IP:127.0.0.1\nsubjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid,issuer\n"
+    )
     ossl(
         "x509",
         "-req",
