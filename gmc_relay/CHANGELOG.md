@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.3
+
+- A delivered reading logs at debug, not info: every reading is already in the history and on the panel, and the add-on log was nothing but reading lines. A reading Home Assistant does not get still logs as an error.
+
 ## 0.5.2
 
 - The panel wears the shared airgap theme (airgap-theme 1.0.0, vendored in `airgap-theme/`): the animated background, its cards, buttons, pills and tables, with the charts drawn in the theme's colors so the light variant applies. Dark by default; the light toggle is the theme's and is remembered per browser. Layout, data and behavior are unchanged.

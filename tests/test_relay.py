@@ -156,6 +156,14 @@ def test_gmcmap_down_still_answers_the_counter_ok(stack):
         FakeGmcmap.down = False
 
 
+def test_a_delivered_reading_writes_no_info_line(stack, caplog):
+    base, relay = stack
+    caplog.set_level("INFO", logger="gmc-relay")
+    status, _ = get(f"{base}/log2.asp?{UPLOAD}")
+    assert status == 200
+    assert not [r for r in caplog.records if r.levelno >= 20 and "uSv/h" in r.getMessage()]
+
+
 def test_webhook_refusal_is_logged_not_fatal(stack, caplog):
     base, relay = stack
     FakeCore.refuse = True

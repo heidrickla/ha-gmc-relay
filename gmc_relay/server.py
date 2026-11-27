@@ -52,7 +52,7 @@ from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 LOG = logging.getLogger("gmc-relay")
-VERSION = "0.5.2"
+VERSION = "0.5.3"
 REPO_URL = "https://github.com/heidrickla/ha-gmc-relay"
 OK_REPLY = b"OK.ERR0."
 UPLOAD_PATHS = ("/log2.asp", "/log2.php")
@@ -735,7 +735,8 @@ class Relay:
         if delivered:
             self.received += 1
             self.last = payload
-            LOG.info(
+            # Every reading is in the history and on the panel; at info it filled the add-on log.
+            LOG.debug(
                 "CPM %s ACPM %s uSv/h %s -> %s",
                 reading["cpm"],
                 reading["acpm"],
