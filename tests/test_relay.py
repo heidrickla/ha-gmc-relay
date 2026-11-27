@@ -157,7 +157,7 @@ def test_gmcmap_down_still_answers_the_counter_ok(stack):
 
 
 def test_a_delivered_reading_writes_no_info_line(stack, caplog):
-    base, relay = stack
+    base, _ = stack
     caplog.set_level("INFO", logger="gmc-relay")
     status, _ = get(f"{base}/log2.asp?{UPLOAD}")
     assert status == 200
