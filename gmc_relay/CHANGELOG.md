@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.4
+
+- The README gains requirements, a health-check example, troubleshooting and a contributing guide, and its panel screenshots are current. The relay is unchanged.
+
 ## 0.5.3
 
 - A delivered reading logs at debug, not info: every reading is already in the history and on the panel, and the add-on log was nothing but reading lines. A reading Home Assistant does not get still logs as an error.
