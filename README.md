@@ -66,7 +66,7 @@ The app's Documentation tab ([DOCS.md](gmc_relay/DOCS.md)) covers the entities, 
 | Document | Holds |
 |---|---|
 | [DOCS.md](gmc_relay/DOCS.md) | Entities, panel, importing history, webhook route |
-| [docs/contributing.md](docs/contributing.md) | Checks, theme sync, pull requests |
+| [docs/development.md](docs/development.md) | Checks, theme sync, pull requests |
 | [CHANGELOG.md](gmc_relay/CHANGELOG.md) | Release notes |
 
 ## Licence

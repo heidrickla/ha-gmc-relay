@@ -2,7 +2,7 @@
 
 ## 0.5.4
 
-- The README gains requirements, a health-check example, troubleshooting and a contributing guide, and its panel screenshots are current. The relay is unchanged.
+- The README gains requirements, a health-check example, troubleshooting and a development guide, and its panel screenshots are current. The relay is unchanged.
 
 ## 0.5.3
 

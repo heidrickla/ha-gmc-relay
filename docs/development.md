@@ -1,4 +1,4 @@
-# Contributing
+# Development
 
 Open an issue before a large change. A pull request passes the checks below.
 
