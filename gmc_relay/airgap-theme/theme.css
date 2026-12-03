@@ -1,4 +1,4 @@
-/* airgap-theme 1.3.0
+/* airgap-theme 1.3.1
    The airgap console's look for every add-on: tokens, base styles, layout helpers, components
    and the animated background. Vendored byte-for-byte; `theme-sync check` asserts that. */
 
@@ -36,15 +36,16 @@
   color-scheme:dark;
 }
 
-/* light palette, opt-in with data-theme="light" */
+/* light palette, opt-in with data-theme="light". Cyan is text and the primary button's fill, so it
+   holds 4.5:1 on every light surface, its button and hover tints and the background glows. */
 [data-theme="light"]{
   --bg:#eef3f8; --bg2:#e4ebf2; --panel:rgba(255,255,255,.78); --raised:#ffffff;
   --track:rgba(20,50,80,.09); --glow-a:#d4e8f7; --glow-b:#e6def8; --backdrop:rgba(220,230,240,.7);
   --text:#0d1b2a; --dim:#4f6378; --faint:#7d8fa2; --on-accent:#ffffff; --code:#0b5f80;
-  --cyan:#0086ba; --teal:#009676; --amber:#b86e00; --red:#ce2646; --violet:#684cd6;
+  --cyan:#005a7e; --teal:#009676; --amber:#b86e00; --red:#ce2646; --violet:#684cd6;
   --blue:#2f5fd6; --pink:#c4369c; --lime:#5a8f10;
   --warn-deep:#e09a2c; --bad-deep:#e0566f;
-  --cyan-rgb:0,134,186; --teal-rgb:0,150,118; --amber-rgb:184,110,0; --red-rgb:206,38,70;
+  --cyan-rgb:0,90,126; --teal-rgb:0,150,118; --amber-rgb:184,110,0; --red-rgb:206,38,70;
   --violet-rgb:104,76,214; --blue-rgb:47,95,214; --pink-rgb:196,54,156; --lime-rgb:90,143,16;
   --line-rgb:20,96,150; --dim-rgb:84,104,124; --shade-rgb:20,50,80;
   --sunken-a:.05; --hover-a:.05; --grid-a:.06;
@@ -346,9 +347,10 @@ dialog p{color:var(--dim);font-size:13px}
 /* ---------- Home Assistant default: the airgap styling and background off ----------
    HA sets labels, headings and controls in its body font without letter-spacing or capitals, and
    draws flat cards and fills with no glow, grid or sweep. */
-[data-theme="default"] :is(h1,h2,h3,.card-title,.logo b,.logo span,.clock,.foot,.page-title span,.stat .v,.stat .meta,.figs b,.figs span,.kv>span,.kv>b,.bar-head,.bar-foot,.ring .c b,.ring .c span,.legend.inline,.tabs>button,.tabs>a,.tabs small,.chips>button,th,tr.group td,.badge,.pill,button,.btn,label.field,input,select,textarea,.toast,.banner,.empty.block b,dialog h3){font-family:var(--sans);letter-spacing:normal;text-transform:none;text-shadow:none}
+[data-theme="default"] :is(h1,h2,h3,.card-title,.card>h2 .r,.card-title .r,.logo b,.logo span,.clock,.foot,.page-title span,.stat .v,.stat .meta,.figs b,.figs span,.kv>span,.kv>b,.bar-head,.bar-foot,.ring .c b,.ring .c span,.legend.inline,.tabs>button,.tabs>a,.tabs small,.chips>button,th,tr.group td,.badge,.pill,button,.btn,label.field,input,select,textarea,.toast,.banner,.empty.block b,dialog h3){font-family:var(--sans);letter-spacing:normal;text-transform:none;text-shadow:none}
 [data-theme="default"] h1{color:var(--text);font-size:20px;font-weight:400}
 [data-theme="default"] .card{box-shadow:var(--ha-card-box-shadow,none)}
+[data-theme="default"] .tile{background:none}
 [data-theme="default"] .card::after,[data-theme="default"] .scan,html[data-theme="default"] body::before{display:none}
 html[data-theme="default"] body{background:var(--bg)}
 [data-theme="default"] :is(.bar>b,.seg>span>b,[class^="f-"],[class*=" f-"]){--palette-fill:var(--fill-color)}

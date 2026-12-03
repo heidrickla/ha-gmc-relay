@@ -1,4 +1,4 @@
-/* airgap-theme 1.3.0
+/* airgap-theme 1.3.1
    Optional helper for theme.css: adds the scan sweep when the page has none, a dark, light and
    Home Assistant default cycle on any [data-theme-toggle] element, and reorders cards in
    [data-order-key] grids. */
