@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0
+
+- The theme toggle cycles dark, light and Home Assistant default (airgap-theme 1.3.0, from 1.0.0). Default mode shows the panel in Home Assistant's colors and body font, read from the frontend around the ingress page, with the reading and the status pills in that font too; the charts redraw from the theme's colors in every mode, and again when Home Assistant's theme changes. The toggle names the next mode; dark stays the first-visit mode, and the choice is kept in the browser.
+
 ## 0.5.4
 
 - The README gains requirements, a health-check example, troubleshooting and a development guide, and its panel screenshots are current. The relay is unchanged.

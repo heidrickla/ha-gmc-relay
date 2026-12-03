@@ -63,6 +63,8 @@ details { margin-top: 10px; }
 summary { cursor: pointer; color: var(--dim); font-size: var(--fs-md); padding: 10px 0; }
 details .tw { max-height: 280px; overflow: auto; }
 .foot.row { justify-content: center; gap: var(--sp-4); }
+/* Home Assistant default mode sets this page's own figures and status pills in its body font, as the theme does its own */
+[data-theme="default"] :is(.hero .value, .hero .unit, #pills .pill) { font-family: var(--sans); letter-spacing: normal; }
 @media (max-width: 860px) {
   .hero { grid-template-columns: minmax(0, 1fr); }
   .hero .value { font-size: 52px; }
@@ -93,7 +95,7 @@ details .tw { max-height: 280px; overflow: auto; }
       <span class="pill unk" id="chip-forward"><span class="dot"></span><span>gmcmap</span></span>
     </div>
     <div class="clock" id="f-updated" role="status">Loading history</div>
-    <button id="theme" type="button" data-theme-toggle aria-label="Switch theme">Light</button>
+    <button type="button" data-theme-toggle>Light theme</button>
   </header>
   <nav class="tabs quick-nav" aria-label="Page sections"><a href="#overview">Overview</a><a href="#cal-title">History</a><a href="#trend-title">Trends</a><a href="#dist-title">Distribution</a></nav>
   <p class="banner stale" id="notice" hidden></p>
@@ -740,14 +742,11 @@ async function loadCalendar() {
     renderCalendar();
   } catch (e) { /* the next poll retries */ }
 }
-// theme.js owns the toggle and the stored choice; the charts and the button's label follow the attribute.
-function syncTheme() {
-  $("theme").textContent = document.documentElement.getAttribute("data-theme") === "light" ? "Dark" : "Light";
-}
+// theme.js owns the toggle, its label and the stored choice; the charts redraw from the tokens when the
+// mode changes, or when it copies Home Assistant's variables onto <html> in the default mode.
 function redraw() { renderStatus(); renderSeries(); renderCalendar(); }
 
-syncTheme();
-new MutationObserver(() => { syncTheme(); redraw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "style"] });
 if (RANGES.some((r) => r[0] === recall("range"))) state.range = recall("range");
 if (METRICS.some((r) => r[0] === recall("metric"))) state.metric = recall("metric");
 buildFilters();

@@ -240,13 +240,17 @@ def test_panel_wears_the_vendored_airgap_theme_before_its_own_styles():
     try:
         page = get(f"{base}/")[1].decode()
         assert page.index('href="airgap-theme/theme.css"') < page.index("<style>")
-        assert 'src="airgap-theme/theme.js"' in page and "data-theme-toggle" in page
+        assert 'src="airgap-theme/theme.js"' in page
+        # a text-only toggle: theme.js names the next of dark, light and Home Assistant default in it
+        assert "data-theme-toggle>Light theme</button>" in page
         for name, ctype in (("theme.css", "text/css"), ("theme.js", "text/javascript")):
             status, body = get(f"{base}/airgap-theme/{name}")
             assert status == 200 and body.decode().startswith("/* airgap-theme 1."), name
             with urllib.request.urlopen(f"{base}/airgap-theme/{name}") as resp:
                 assert resp.headers["Content-Type"].startswith(ctype), name
             assert (pathlib.Path(ROOT) / "airgap-theme" / name).read_bytes() == body
+        theme_css = (pathlib.Path(ROOT) / "airgap-theme" / "theme.css").read_text()
+        assert '[data-theme="default"]' in theme_css
         # the charts take their colors from theme tokens, not literals
         assert not re.search(r"#[0-9a-fA-F]{3,8}\b|rgba?\(", page.split("<script>", 1)[1])
     finally:

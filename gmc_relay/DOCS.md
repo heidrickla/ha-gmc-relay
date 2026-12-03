@@ -61,7 +61,7 @@ The sidebar entry GMC Relay, served on port 8099 to Home Assistant's ingress gat
 | Hour of day | Each local hour's average as a difference from the range's average. |
 | Count distribution | How often each CPM value was read, with the Poisson distribution of the same mean. |
 
-The status refreshes every 15 seconds and the charts every minute. Dark by default; the theme, range and measure are kept in the browser.
+The status refreshes every 15 seconds and the charts every minute. The theme toggle cycles dark (the first-visit mode), light and Home Assistant default, which takes the colors and font of the Home Assistant frontend around the panel; the theme, range and measure are kept in the browser.
 
 ## History
 

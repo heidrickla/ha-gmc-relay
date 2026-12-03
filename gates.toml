@@ -1,0 +1,12 @@
+# The gates a change to ha-gmc-relay lands under: the CI's own commands (.gitea/workflows/validate.yml),
+# run in $HOME/venvs/ha-gmc-relay (Python 3.14, the pins of that workflow). `ship land` runs each gate whose paths match.
+
+[[gate]]
+name = "lint"
+command = ["bash", "-c", "export PATH=$HOME/venvs/ha-gmc-relay/bin:$PATH && ruff check . && ruff format --check . && yamllint -d '{extends: relaxed, rules: {line-length: {max: 160}, comments: {min-spaces-from-content: 1}}}' repository.yaml gmc_relay/config.yaml gmc_relay/translations/en.yaml .gitea/workflows/validate.yml .gitea/workflows/image.yml .github/workflows/ci.yml && shellcheck gmc_relay/run.sh"]
+paths = ["**/*.py", "**/*.yaml", "**/*.yml", "**/*.sh", "pyproject.toml", "gates.toml"]
+
+[[gate]]
+name = "test"
+command = ["bash", "-c", "export PATH=$HOME/venvs/ha-gmc-relay/bin:$PATH && python -m pytest -q -p no:cacheprovider"]
+paths = ["gmc_relay/**", "tests/**", "pyproject.toml"]
