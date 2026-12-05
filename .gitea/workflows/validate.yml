@@ -2,7 +2,7 @@ name: Lint and test
 
 on:
   push:
-    branches: [main, 'queue/**']
+    branches: [main, dev, 'queue/**']
   pull_request:
   workflow_dispatch:
 

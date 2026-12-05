@@ -8,7 +8,7 @@ name: Image
 
 on:
   push:
-    branches: [main, 'queue/**']
+    branches: [main, dev, 'queue/**']
     paths:
       - "gmc_relay/**"
       - ".gitea/workflows/image.yml"
