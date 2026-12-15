@@ -1,4 +1,4 @@
-/* airgap-theme 1.3.1
+/* airgap-theme 1.4.0
    Optional helper for theme.css: adds the scan sweep when the page has none, a dark, light and
    Home Assistant default cycle on any [data-theme-toggle] element, and reorders cards in
    [data-order-key] grids. */
@@ -15,7 +15,7 @@
     "secondary-background-color", "card-background-color", "ha-card-background", "ha-card-border-radius",
     "ha-card-border-color", "ha-card-box-shadow", "primary-text-color", "rgb-primary-text-color",
     "secondary-text-color", "rgb-secondary-text-color", "disabled-text-color", "divider-color",
-    "success-color", "warning-color", "error-color", "purple-color", "blue-color", "pink-color",
+    "success-color", "rgb-success-color", "warning-color", "error-color", "purple-color", "blue-color", "pink-color",
     "lime-color", "ha-font-family-body", "primary-font-family"];
 
   // Storage can throw (private windows, blocked site data); the theme then lasts for the page only.
