@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.0
 
 - Vendor airgap-theme 1.4.0: the panel adopts the theme's progress and status colors.
 - The README's panel screenshots are retaken on the current theme, and its duplicated caption line is removed. The relay is unchanged.
