@@ -844,4 +844,6 @@ def test_versions_agree():
     changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8")
     assert re.search(r'^version: "(.+)"$', config, re.M).group(1) == server.VERSION
     assert project["project"]["version"] == server.VERSION
-    assert re.search(r"^## (\S+)", changelog, re.M).group(1) == server.VERSION
+    # The newest released heading; changes not yet released sit under Unreleased.
+    released = re.findall(r"^## (?!Unreleased)(\S+)", changelog, re.M)
+    assert released[0] == server.VERSION

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Vendor airgap-theme 1.4.0: the panel adopts the theme's progress and status colors.
+- The README's panel screenshots are retaken on the current theme, and its duplicated caption line is removed. The relay is unchanged.
+
 ## 0.6.1
 
 - Vendor airgap-theme 1.3.1: light-mode cyan reaches 4.5:1 contrast, so cyan text and the primary button read on every light surface; in Home Assistant default mode, card-heading asides lose their letter-spacing and tiles their tinted gradient.

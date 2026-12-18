@@ -11,9 +11,7 @@ A Home Assistant app that receives a GQ GMC Geiger counter's WiFi upload on port
 
 ![The GMC Relay trend, hour-of-day and count distribution charts](docs/images/dashboard-trends-preview.png)
 
-Both screenshots use synthetic counter readings.
-
-Both are the committed panel rendered with synthetic readings.
+Both screenshots show the panel rendered with synthetic counter readings.
 
 ## Requirements
 
