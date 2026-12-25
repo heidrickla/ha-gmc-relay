@@ -67,7 +67,7 @@ class FakeGmcmap(BaseHTTPRequestHandler):
 
 def spin(handler):
     srv = HTTPServer(("127.0.0.1", 0), handler)
-    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    threading.Thread(target=srv.serve_forever, args=(0.01,), daemon=True).start()
     return srv
 
 
@@ -85,7 +85,7 @@ def stack():
         }
     )
     srv = server.serve(relay, 0, host="127.0.0.1")
-    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    threading.Thread(target=srv.serve_forever, args=(0.01,), daemon=True).start()
     yield f"http://127.0.0.1:{srv.server_port}", relay
     for s in (srv, core, up):
         s.shutdown()
@@ -190,7 +190,7 @@ def test_healthz_and_404(stack):
 
 def status_server(relay, allowed):
     srv = server.serve_status(relay, 0, host="127.0.0.1", allowed=allowed)
-    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    threading.Thread(target=srv.serve_forever, args=(0.01,), daemon=True).start()
     return srv, f"http://127.0.0.1:{srv.server_port}"
 
 
@@ -202,7 +202,7 @@ def test_a_connection_that_stops_sending_is_closed(monkeypatch, listener, sent):
     relay = server.Relay({"webhook_id": "x", "forward": False})
     if listener == "port 80":
         srv = server.serve(relay, 0, host="127.0.0.1")
-        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        threading.Thread(target=srv.serve_forever, args=(0.01,), daemon=True).start()
     else:
         srv, _ = status_server(relay, ("127.0.0.1",))
     try:
@@ -517,7 +517,7 @@ def tls_core(tmp_path_factory):
     ctx.minimum_version = ssl.TLSVersion.TLSv1_2
     ctx.load_cert_chain(d / "core.pem", d / "core.key")
     srv.socket = ctx.wrap_socket(srv.socket, server_side=True)
-    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    threading.Thread(target=srv.serve_forever, args=(0.01,), daemon=True).start()
     yield f"https://127.0.0.1:{srv.server_port}", d
     srv.shutdown()
 
