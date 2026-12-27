@@ -11,58 +11,24 @@ permissions:
 
 # The personal forge's runner also reads .github/workflows; these jobs run on GitHub only.
 jobs:
-  lint:
-    name: Lint
+  # A job of its own: GitHub builds the linter's image before a job's first step, which takes as long
+  # as everything the other jobs do.
+  app-lint:
+    name: App linter
     if: github.server_url == 'https://github.com'
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
-        with:
-          python-version: "3.14"
-      - name: Install
-        run: python -m pip install --quiet "ruff==0.15.21" "yamllint==1.35.1" "shellcheck-py==0.10.0.1"
-      - name: ruff
-        run: |
-          python -m ruff check .
-          python -m ruff format --check .
-      - name: yamllint
-        run: >-
-          yamllint -d "{extends: relaxed, rules: {line-length: {max: 160}, comments: {min-spaces-from-content: 1}}}"
-          repository.yaml gmc_relay/config.yaml gmc_relay/translations/en.yaml
-          .github/workflows/ci.yml .gitea/workflows/validate.yml .gitea/workflows/image.yml
-      - name: shellcheck
-        run: shellcheck gmc_relay/run.sh
-      # The release binary, checked against its digest: hadolint-action builds an image on every run.
-      - name: hadolint
-        run: |
-          curl -sSfL -o "$RUNNER_TEMP/hadolint" https://github.com/hadolint/hadolint/releases/download/v2.15.1/hadolint-linux-x86_64
-          echo "c7187db94eeeeca956519a6af171adc31453941a1e777961f6e680f697c8c507  $RUNNER_TEMP/hadolint" | sha256sum -c -
-          chmod +x "$RUNNER_TEMP/hadolint"
-          "$RUNNER_TEMP/hadolint" --failure-threshold info gmc_relay/Dockerfile
       - name: App linter
         uses: frenck/action-app-linter@b9cfd1bc62ba60d2c4fc96317b5f7ada5923f4a7 # v2.21.1
         with:
           path: ./gmc_relay
 
-  test:
-    name: Test
-    if: github.server_url == 'https://github.com'
-    runs-on: ubuntu-26.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
-        with:
-          python-version: "3.14"
-      - name: Install
-        run: python -m pip install --quiet "pytest==9.0.3"
-      - name: pytest
-        run: python -m pytest
-
+  # The image is built in the background, and the amd64 job lints and tests meanwhile: fewer jobs, as
+  # GitHub often starts one of several 10 to 15 s after the rest.
   build:
-    name: Build ${{ matrix.arch }}
+    name: ${{ matrix.name }}
     if: github.server_url == 'https://github.com'
     # Each architecture on a runner of its own kind, so nothing is emulated.
     runs-on: ${{ matrix.runner }}
@@ -72,21 +38,70 @@ jobs:
       matrix:
         include:
           - arch: amd64
+            name: Lint, test and build amd64
             platform: linux/amd64
             runner: ubuntu-26.04
           - arch: aarch64
+            name: Build aarch64
             platform: linux/arm64
             runner: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-      - name: Build
+      - name: Start the build
+        id: start
+        run: |
+          {
+            code=0
+            docker buildx build --load --platform ${{ matrix.platform }} \
+              --build-arg BUILD_ARCH=${{ matrix.arch }} --build-arg BUILD_VERSION=ci \
+              -t gmc-relay:${{ matrix.arch }} gmc_relay || code=$?
+            echo "$code" > "$RUNNER_TEMP/build.code.part"
+            mv "$RUNNER_TEMP/build.code.part" "$RUNNER_TEMP/build.code"
+          } > "$RUNNER_TEMP/build.log" 2>&1 &
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        if: matrix.arch == 'amd64'
+        with:
+          python-version: "3.14"
+      - name: Install
+        if: matrix.arch == 'amd64'
+        run: python -m pip install --quiet "ruff==0.15.21" "yamllint==1.35.1" "shellcheck-py==0.10.0.1" "pytest==9.0.3"
+      - name: ruff
+        if: matrix.arch == 'amd64'
+        run: |
+          python -m ruff check .
+          python -m ruff format --check .
+      - name: yamllint
+        if: matrix.arch == 'amd64'
         run: >-
-          docker buildx build --load --platform ${{ matrix.platform }}
-          --build-arg BUILD_ARCH=${{ matrix.arch }} --build-arg BUILD_VERSION=ci
-          -t gmc-relay:${{ matrix.arch }} gmc_relay
+          yamllint -d "{extends: relaxed, rules: {line-length: {max: 160}, comments: {min-spaces-from-content: 1}}}"
+          repository.yaml gmc_relay/config.yaml gmc_relay/translations/en.yaml
+          .github/workflows/ci.yml .gitea/workflows/validate.yml .gitea/workflows/image.yml
+      - name: shellcheck
+        if: matrix.arch == 'amd64'
+        run: shellcheck gmc_relay/run.sh
+      # The release binary, checked against its digest: hadolint-action builds an image on every run.
+      - name: hadolint
+        if: matrix.arch == 'amd64'
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/hadolint" https://github.com/hadolint/hadolint/releases/download/v2.15.1/hadolint-linux-x86_64
+          echo "c7187db94eeeeca956519a6af171adc31453941a1e777961f6e680f697c8c507  $RUNNER_TEMP/hadolint" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/hadolint"
+          "$RUNNER_TEMP/hadolint" --failure-threshold info gmc_relay/Dockerfile
+      - name: pytest
+        if: matrix.arch == 'amd64'
+        run: python -m pytest
+      # Also after a failed lint or test, so one failure does not hide another.
+      - name: Build
+        id: image
+        if: ${{ !cancelled() && steps.start.outcome == 'success' }}
+        run: |
+          until [ -f "$RUNNER_TEMP/build.code" ]; do sleep 0.2; done
+          cat "$RUNNER_TEMP/build.log"
+          exit "$(cat "$RUNNER_TEMP/build.code")"
       # The image runs with no option set: the watchdog endpoint answers, the first counter to
       # upload is adopted and another refused, and the ingress listener refuses a non-gateway address.
       - name: Run
+        if: ${{ !cancelled() && steps.image.outcome == 'success' }}
         run: |
           mkdir -p data
           echo '{"counter_ids": [], "forward": true, "forward_url": "http://127.0.0.1:9"}' > data/options.json
@@ -94,7 +109,7 @@ jobs:
           docker run -d --name relay --platform ${{ matrix.platform }} -v "$PWD/data:/data" \
             -e SUPERVISOR_TOKEN=ci-token -p 18080:80 -p 18099:8099 gmc-relay:${{ matrix.arch }}
           check() { "$@" || { echo "failed: $*"; docker logs relay; exit 1; }; }
-          for _ in $(seq 1 60); do curl -sf http://127.0.0.1:18080/healthz && break; sleep 1; done
+          for _ in $(seq 1 240); do curl -sf http://127.0.0.1:18080/healthz && break; sleep 0.25; done
           check test "$(curl -s http://127.0.0.1:18080/healthz)" = "ok"
           check test "$(curl -s 'http://127.0.0.1:18080/log2.asp?AID=1&GID=2&CPM=21')" = "OK.ERR0."
           check test "$(curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:18080/log2.asp?AID=1&GID=3&CPM=21')" = "403"
