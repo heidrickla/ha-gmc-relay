@@ -24,8 +24,8 @@ jobs:
       - name: Install
         timeout-minutes: 15
         run: >-
-          python -m venv "$RUNNER_TEMP/venv" &&
-          "$RUNNER_TEMP/venv/bin/python" -m pip install --quiet "ruff==0.15.21" "yamllint==1.35.1"
+          python -m venv --without-pip "$RUNNER_TEMP/venv" &&
+          python -m pip --python "$RUNNER_TEMP/venv/bin/python" install --quiet "ruff==0.15.21" "yamllint==1.35.1"
           "shellcheck-py==0.10.0.1" "pytest==9.0.3"
 
       - name: ruff
